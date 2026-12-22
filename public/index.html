@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krikbuzz Live — Every Ball. Every Moment.</title>
+  <meta name="description" content="Real-time cricket match centre: live scoreboard, ball-by-ball feed, predictions, leaderboard, fan chat and AI answers." />
+  <link rel="icon" href="/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topnav" id="topnav">
+    <div class="topnav-inner">
+      <a class="brand" href="#" data-nav="home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M8 15l7-7"/></svg>
+        </span>
+        <span class="brand-name">Krikbuzz <em>Live</em></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="#" data-nav="home">Home</a>
+        <a href="#" data-nav="live">Live Match</a>
+        <a href="#" data-nav="predictions">Predictions</a>
+        <a href="#" data-nav="leaderboard">Leaderboard</a>
+        <a href="#" data-nav="fanzone">Fan Zone</a>
+        <a href="#" data-nav="askai">Ask AI</a>
+      </nav>
+
+      <div class="nav-status">
+        <span class="pill pill-live" id="livePill" hidden><span class="pill-dot"></span>LIVE</span>
+        <span class="pill pill-ws" id="wsPill" data-state="offline"><span class="pill-dot"></span><span id="wsPillText">Offline</span></span>
+        <button class="btn btn-ghost" id="notifBtn" type="button" title="Enable wicket notifications" style="padding:7px 10px;">🔔</button>
+        <button class="btn btn-ghost btn-login" id="loginBtn" type="button">Log in</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="page" id="page-home" hidden>
+      <div class="hero card">
+        <h1>Every Ball. <span class="accent">Every Moment.</span> Live.</h1>
+        <p class="muted">Your ultimate real-time cricket match centre.</p>
+        <button class="btn btn-primary btn-lg" type="button" data-nav="live">Watch Live Match</button>
+      </div>
+
+      <div class="card" id="homeMatchCard">
+        <div class="card-head">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Live Match</h2>
+          <span class="tag tag-live">Demo XI</span>
+        </div>
+        <div class="state-msg" id="homeMatchState">Loading match…</div>
+        <div class="score-strip" id="homeScore" hidden>
+          <div class="score-main">
+            <span class="score-big" id="homeScoreRuns">0/0</span>
+            <span class="muted" id="homeScoreOvers">0.0 ov</span>
+          </div>
+          <div class="score-mini">
+            <div><span class="muted">CRR</span><strong id="homeScoreCrr">–</strong></div>
+            <div><span class="muted">Wkts</span><strong id="homeScoreWkts">0</strong></div>
+            <div><span class="muted">Inns</span><strong id="homeScoreInnings">–</strong></div>
+          </div>
+          <div class="last-balls" id="homeLastBalls" aria-label="Last 6 balls"></div>
+        </div>
+      </div>
+
+      <div class="card" id="homeTopPlayersCard">
+        <div class="card-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 5h1M17 6h3a2 2 0 0 1-2 5h-1"/></svg> Top Players</h2></div>
+        <div class="state-msg" id="homeTopPlayersState">Loading…</div>
+        <ol class="mini-list" id="homeTopPlayers" hidden></ol>
+      </div>
+    </section>
+
+    <section class="page" id="page-live" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Scoreboard</h2>
+          <span class="tag tag-live">Demo XI</span>
+        </div>
+        <div class="state-msg" id="liveState">Connecting to match feed…</div>
+        <div class="scoreboard" id="liveScoreboard" hidden>
+          <div class="score-row">
+            <span class="score-big" id="liveRuns">0/0</span>
+            <span class="tag tag-live" id="liveInningsTag">Innings 1</span>
+          </div>
+          <div class="score-grid">
+            <div><span class="muted">Current RR</span><strong id="liveCrr">–</strong></div>
+            <div><span class="muted">Overs</span><strong id="liveOvers">0.0</strong></div>
+            <div><span class="muted">Wickets</span><strong id="liveWkts">0</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 12h7M14 12h7M12 3v7M12 14v7"/></svg> Ball by Ball</h2></div>
+        <div class="state-msg" id="feedState">Waiting for balls…</div>
+        <div class="feed" id="feed" hidden></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-predictions" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Predict the Next Over</h2></div>
+        <div class="auth-gate" id="predGate" hidden>
+          <p>Please log in first.</p>
+          <button class="btn btn-primary" type="button" data-nav-open-login>Log in</button>
+        </div>
+        <div id="predForm">
+          <p class="muted">Pick how many runs will be scored in over <strong id="predOverNum">–</strong>.</p>
+          <div class="bucket-row" id="bucketRow" role="radiogroup" aria-label="Run bucket">
+            <button class="bucket" type="button" data-bucket="0-5">0–5 runs</button>
+            <button class="bucket" type="button" data-bucket="6-10">6–10 runs</button>
+            <button class="bucket" type="button" data-bucket="11+">11+ runs</button>
+          </div>
+          <button class="btn btn-primary btn-lg btn-block" id="predSubmit" type="button" disabled>Submit Prediction</button>
+          <div class="msg" id="predMsg" role="status"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Your Points</h2></div>
+        <p class="muted small">Predictions are scored after the over completes. Current leaderboard points:</p>
+        <div class="state-msg" id="predBoardState">Loading…</div>
+        <ol class="mini-list" id="predBoard" hidden></ol>
+      </div>
+    </section>
+
+    <section class="page" id="page-leaderboard" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Leaderboard</h2></div>
+        <div class="state-msg" id="lbState">Loading…</div>
+        <ol class="lb-list" id="lbList" hidden></ol>
+        <div class="state-msg" id="lbEmpty" hidden>No predictions yet.</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-fanzone" hidden>
+      <div class="card card-chat">
+        <div class="card-head"><h2>Fan Zone</h2></div>
+        <div class="auth-gate" id="chatGate" hidden>
+          <p>Please log in first.</p>
+          <button class="btn btn-primary" type="button" data-nav-open-login>Log in</button>
+        </div>
+        <div class="chat-list" id="chatList" hidden></div>
+        <div class="state-msg" id="chatState" hidden>No messages yet. Be the first!</div>
+        <form class="chat-form" id="chatForm" hidden>
+          <input type="text" id="chatInput" placeholder="Say something…" maxlength="300" autocomplete="off" />
+          <button class="btn btn-primary" type="submit" id="chatSend">Send</button>
+        </form>
+        <div class="msg" id="chatMsg" role="status"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-askai" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Ask AI</h2></div>
+        <div class="auth-gate" id="askGate" hidden>
+          <p>Please log in first.</p>
+          <button class="btn btn-primary" type="button" data-nav-open-login>Log in</button>
+        </div>
+        <form class="ask-form" id="askForm" hidden>
+          <div class="chips" id="askChips">
+            <button class="chip" type="button">What is the total score?</button>
+            <button class="chip" type="button">How many sixes have been hit?</button>
+            <button class="chip" type="button">Who is the top scorer?</button>
+            <button class="chip" type="button">How many wickets have fallen?</button>
+            <button class="chip" type="button">What was the last ball?</button>
+          </div>
+          <div class="ask-row">
+            <input type="text" id="askInput" placeholder="Ask about the match…" autocomplete="off" />
+            <button class="btn btn-ghost" type="button" id="voiceBtn" title="Ask with voice" style="padding:9px 12px;">🎤</button>
+            <button class="btn btn-primary" type="submit" id="askBtn">Ask</button>
+          </div>
+          <div class="msg" id="voiceMsg" role="status"></div>
+        </form>
+        <div class="ask-answer card-inset" id="askAnswer" hidden></div>
+        <div class="state-msg" id="askState" hidden>Thinking…</div>
+        <div class="msg" id="askMsg" role="status"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-auth" hidden>
+      <div class="card card-auth">
+        <div class="card-head"><h2>Account</h2></div>
+        <form id="authForm">
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="authEmail" required autocomplete="email" placeholder="you@example.com" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="••••••••" />
+          </label>
+          <label class="field" id="authNameField" hidden>
+            <span>Name</span>
+            <input type="text" id="authName" autocomplete="name" placeholder="Your name" />
+          </label>
+          <div class="auth-btns">
+            <button class="btn btn-primary" type="submit" id="loginSubmit">Log in</button>
+            <button class="btn btn-outline" type="button" id="signupToggle">Sign up</button>
+          </div>
+          <div class="msg" id="authMsg" role="alert"></div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottomnav" id="bottomnav" aria-label="Primary mobile">
+    <a href="#" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M3 10.5 12 3l9 7.5V21H3Z"/></svg><span>Home</span></a>
+    <a href="#" data-nav="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Live</span></a>
+    <a href="#" data-nav="predictions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 2v4M4.9 4.9l2.9 2.9M2 12h4M4.9 19.1l2.9-2.9M12 22a10 10 0 1 0-10-10c0 2 .6 3.9 1.6 5.5"/></svg><span>Predict</span></a>
+    <a href="#" data-nav="leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/></svg><span>Ranks</span></a>
+    <a href="#" data-nav="fanzone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 17 0Z"/></svg><span>Fans</span></a>
+  </nav>
+
+  <script src="/app.js"></script>
+</body>
+</html>
